@@ -65,6 +65,17 @@ Plugin folders:
 - Spigot/Paper/Purpur/Folia/Leaf/Bukkit forks: server `plugins` folder
 - Sponge: Sponge `plugins` folder
 
+The default generated prefix and broadcast prefixes use the `»` separator:
+
+```yaml
+settings:
+  prefix: "&8[&c&lBANSYSTEM&r&8] &8» "
+  ban-broadcast-prefix: "&c&lBAN &8» "
+  unban-broadcast-prefix: "&a&lUNBAN &8» "
+```
+
+The plugin reads and writes config files as UTF-8. Older generated defaults that still use `>` are normalized back to the `»` style at runtime.
+
 ## Commands
 
 - `/punish <player/uuid> <reason>` - ban a player

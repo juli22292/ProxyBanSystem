@@ -100,10 +100,17 @@ public class ProxyBanSystem {
 
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
-    public static String PREFIX = "&8[&c&lBANSYSTEM&r&8] &8> ";
+    private static final String DEFAULT_PREFIX = "&8[&c&lBANSYSTEM&r&8] &8» ";
+    private static final String DEFAULT_BAN_BROADCAST_PREFIX = "&c&lBAN &8» ";
+    private static final String DEFAULT_UNBAN_BROADCAST_PREFIX = "&a&lUNBAN &8» ";
+    private static final String LEGACY_PREFIX = "&8[&c&lBANSYSTEM&r&8] &8> ";
+    private static final String LEGACY_BAN_BROADCAST_PREFIX = "&c&lBAN &8> ";
+    private static final String LEGACY_UNBAN_BROADCAST_PREFIX = "&a&lUNBAN &8> ";
+
+    public static String PREFIX = DEFAULT_PREFIX;
     public static String BAN_TITLE = "&8[&c&lBANSYSTEM&r&8]";
-    public static String BAN_BROADCAST_PREFIX = "&c&lBAN &8> ";
-    public static String UNBAN_BROADCAST_PREFIX = "&a&lUNBAN &8> ";
+    public static String BAN_BROADCAST_PREFIX = DEFAULT_BAN_BROADCAST_PREFIX;
+    public static String UNBAN_BROADCAST_PREFIX = DEFAULT_UNBAN_BROADCAST_PREFIX;
 
     public static class Config {
         static String host = "localhost";
@@ -315,6 +322,10 @@ public class ProxyBanSystem {
                 .replace("\u00C3\u0096", "Ö")
                 .replace("\u00C3\u009C", "Ü")
                 .replace("\u00C3\u009F", "ß");
+    }
+
+    private static String normalizeLegacyDefault(String value, String legacyValue, String defaultValue) {
+        return legacyValue.equals(value) ? defaultValue : value;
     }
 
     public static String formatBanMessage(String message) {
@@ -789,10 +800,22 @@ public class ProxyBanSystem {
     ) {
         Map<String, Object> settings = mergedSection(configData, configDefaults, "settings");
 
-        PREFIX = getString(settings, "prefix", PREFIX);
+        PREFIX = normalizeLegacyDefault(
+                getString(settings, "prefix", PREFIX),
+                LEGACY_PREFIX,
+                DEFAULT_PREFIX
+        );
         BAN_TITLE = getString(settings, "ban-title", BAN_TITLE);
-        BAN_BROADCAST_PREFIX = getString(settings, "ban-broadcast-prefix", BAN_BROADCAST_PREFIX);
-        UNBAN_BROADCAST_PREFIX = getString(settings, "unban-broadcast-prefix", UNBAN_BROADCAST_PREFIX);
+        BAN_BROADCAST_PREFIX = normalizeLegacyDefault(
+                getString(settings, "ban-broadcast-prefix", BAN_BROADCAST_PREFIX),
+                LEGACY_BAN_BROADCAST_PREFIX,
+                DEFAULT_BAN_BROADCAST_PREFIX
+        );
+        UNBAN_BROADCAST_PREFIX = normalizeLegacyDefault(
+                getString(settings, "unban-broadcast-prefix", UNBAN_BROADCAST_PREFIX),
+                LEGACY_UNBAN_BROADCAST_PREFIX,
+                DEFAULT_UNBAN_BROADCAST_PREFIX
+        );
 
         Map<String, Object> baseMessageSettings = mergedSection(messagesData, messagesDefaults, "settings");
         Config.language = normalizeLanguage(getString(baseMessageSettings, "language", Config.language));
@@ -1480,10 +1503,10 @@ public class ProxyBanSystem {
 
     private String fallbackConfigText() {
         return "settings:\n" +
-                "  prefix: \"&8[&c&lBANSYSTEM&r&8] &8> \"\n" +
+                "  prefix: \"" + DEFAULT_PREFIX + "\"\n" +
                 "  ban-title: \"&8[&c&lBANSYSTEM&r&8]\"\n" +
-                "  ban-broadcast-prefix: \"&c&lBAN &8> \"\n" +
-                "  unban-broadcast-prefix: \"&a&lUNBAN &8> \"\n" +
+                "  ban-broadcast-prefix: \"" + DEFAULT_BAN_BROADCAST_PREFIX + "\"\n" +
+                "  unban-broadcast-prefix: \"" + DEFAULT_UNBAN_BROADCAST_PREFIX + "\"\n" +
                 "mysql:\n" +
                 "  host: localhost\n" +
                 "  port: 3306\n" +

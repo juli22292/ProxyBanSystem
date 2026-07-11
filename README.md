@@ -105,6 +105,17 @@ Contains technical settings:
 - Ban/unban broadcast prefixes
 - MySQL host, port, database, user, password, and JDBC parameters
 
+Default generated prefixes use the `»` separator and are written as UTF-8:
+
+```yaml
+settings:
+  prefix: "&8[&c&lBANSYSTEM&r&8] &8» "
+  ban-broadcast-prefix: "&c&lBAN &8» "
+  unban-broadcast-prefix: "&a&lUNBAN &8» "
+```
+
+If an older generated config still uses the previous `>` separator for these exact default prefixes, the plugin normalizes it back to the `»` style at runtime.
+
 ### `messages.yml`
 
 Contains all user-facing and gameplay settings:
