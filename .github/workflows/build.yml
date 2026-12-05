@@ -30,3 +30,18 @@ jobs:
           path: |
             target/proxybansystem-*.jar
             !target/original-*.jar
+
+      - name: Inspect JAR (temporary)
+        run: |
+          J=$(ls target/proxybansystem-*.jar | grep -v original | head -1)
+          ls -la target/*.jar
+          unzip -l "$J" | awk '{print $4}' | cut -d/ -f1-3 | sort -u | head -40
+          echo "--- services"; unzip -p "$J" META-INF/services/java.sql.Driver
+          echo "--- velocity-plugin.json"; unzip -p "$J" velocity-plugin.json
+          echo "--- plugin.yml"; unzip -p "$J" plugin.yml
+          mkdir x && cd x && unzip -q "../$J"
+          javap -v proxyBanSystem/MySQL.class | grep major
+          javap -v proxyBanSystem/bukkit/BukkitScheduling.class | grep major
+          strings proxyBanSystem/MySQL.class | grep -i "Driver"
+          ls proxyBanSystem/libs
+          echo "--- unrelocated leftovers:"; ls com org 2>&1 | head
