@@ -11,6 +11,7 @@ public class BukkitPlugin extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
+        BukkitScheduling.init(this);
         getServer().getPluginManager().registerEvents(this, this);
         ProxyBanSystem.initialize(new BukkitAdapter(this));
     }
