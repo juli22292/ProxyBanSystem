@@ -1,7 +1,7 @@
 {
   "id": "proxybansystem",
   "name": "ProxyBanSystem",
-  "version": "4.3",
+  "version": "4.5",
   "main": "proxyBanSystem.velocity.VelocityPlugin",
   "description": "Cross-platform MySQL ban system for proxy and Bukkit-based server platforms.",
   "url": "https://github.com/juli22292/ProxyBanSystem",

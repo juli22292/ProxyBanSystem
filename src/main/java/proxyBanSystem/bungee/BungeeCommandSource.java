@@ -34,8 +34,8 @@ public class BungeeCommandSource implements ProxyCommandSource {
         return "Console";
     }
 
-    protected static BaseComponent[] deserialize(String message) {
+    protected static BaseComponent deserialize(String message) {
         String text = message == null ? "" : ChatColor.translateAlternateColorCodes('&', message);
-        return TextComponent.fromLegacyText(text);
+        return TextComponent.fromLegacy(text);
     }
 }

@@ -28,8 +28,8 @@ public class BungeePlugin extends Plugin implements Listener {
         );
 
         if (denyMessage != null) {
+            event.setReason(BungeeCommandSource.deserialize(denyMessage));
             event.setCancelled(true);
-            event.setCancelReason(BungeeCommandSource.deserialize(denyMessage));
         }
     }
 

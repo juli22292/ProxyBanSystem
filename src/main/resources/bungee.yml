@@ -1,5 +1,5 @@
 name: ProxyBanSystem
 main: proxyBanSystem.bungee.BungeePlugin
-version: 4.3
+version: 4.5
 author: Julian1657
 description: Cross-platform MySQL ban system for proxy and Bukkit-based server platforms.

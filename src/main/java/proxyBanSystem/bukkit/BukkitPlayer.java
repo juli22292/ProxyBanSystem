@@ -26,6 +26,7 @@ public class BukkitPlayer extends BukkitCommandSource implements ProxyPlayer {
 
     @Override
     public void disconnect(String message) {
-        player.kickPlayer(deserialize(message));
+        String reason = deserialize(message);
+        BukkitScheduling.runForPlayer(player, () -> player.kickPlayer(reason));
     }
 }

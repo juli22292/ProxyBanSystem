@@ -7,7 +7,7 @@
 
     <groupId>proxybansystem</groupId>
     <artifactId>proxybansystem</artifactId>
-    <version>4.3</version>
+    <version>4.5</version>
     <packaging>jar</packaging>
     <name>ProxyBanSystem</name>
     <description>Cross-platform MySQL ban and punishment system for Velocity, BungeeCord, Waterfall, Spigot, Paper, Purpur, Folia, Leaf, and Sponge.</description>
@@ -21,8 +21,25 @@
     </licenses>
 
     <properties>
+        <!--
+            The plugin is compiled to Java 17 bytecode so the same JAR still runs on older
+            servers (1.20.x). The platform APIs (Paper/Spigot 26.3, Velocity 4.x, SpongeAPI 21)
+            are built with Java 25, so a JDK 25 or newer is required to BUILD the plugin.
+        -->
         <java.version>17</java.version>
+        <build.jdk.minimum>25</build.jdk.minimum>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <velocity.version>4.3.1</velocity.version>
+        <bungeecord.version>26.1-R0.1-SNAPSHOT</bungeecord.version>
+        <spigot.version>26.3-R0.1-SNAPSHOT</spigot.version>
+        <sponge.version>21.0.0-SNAPSHOT</sponge.version>
+
+        <gson.version>2.15.0</gson.version>
+        <mysql.version>9.7.0</mysql.version>
+        <snakeyaml.version>2.7</snakeyaml.version>
+
+        <shade.pattern.prefix>proxyBanSystem.libs</shade.pattern.prefix>
     </properties>
 
     <repositories>
@@ -39,8 +56,14 @@
             <url>https://repo.spongepowered.org/repository/maven-public/</url>
         </repository>
         <repository>
-            <id>sonatype-snapshots</id>
-            <url>https://oss.sonatype.org/content/repositories/snapshots/</url>
+            <id>central-portal-snapshots</id>
+            <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+            <releases>
+                <enabled>false</enabled>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
         </repository>
     </repositories>
 
@@ -48,47 +71,61 @@
         <dependency>
             <groupId>com.velocitypowered</groupId>
             <artifactId>velocity-api</artifactId>
-            <version>3.5.0-SNAPSHOT</version>
+            <version>${velocity.version}</version>
             <scope>provided</scope>
         </dependency>
 
         <dependency>
             <groupId>net.md-5</groupId>
             <artifactId>bungeecord-api</artifactId>
-            <version>1.21-R0.3</version>
+            <version>${bungeecord.version}</version>
             <scope>provided</scope>
         </dependency>
 
         <dependency>
             <groupId>org.spigotmc</groupId>
             <artifactId>spigot-api</artifactId>
-            <version>1.20.1-R0.1-SNAPSHOT</version>
+            <version>${spigot.version}</version>
             <scope>provided</scope>
         </dependency>
 
         <dependency>
             <groupId>org.spongepowered</groupId>
             <artifactId>spongeapi</artifactId>
-            <version>14.0.0</version>
+            <version>${sponge.version}</version>
             <scope>provided</scope>
         </dependency>
 
         <dependency>
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
-            <version>2.13.2</version>
+            <version>${gson.version}</version>
+            <exclusions>
+                <!-- Compile-time annotations only, not needed at runtime. -->
+                <exclusion>
+                    <groupId>com.google.errorprone</groupId>
+                    <artifactId>error_prone_annotations</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
-            <version>8.4.0</version>
+            <version>${mysql.version}</version>
+            <exclusions>
+                <!-- Only needed for the X DevAPI, not for classic JDBC. Keeps the JAR small. -->
+                <exclusion>
+                    <groupId>com.google.protobuf</groupId>
+                    <artifactId>protobuf-java</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
             <groupId>org.yaml</groupId>
             <artifactId>snakeyaml</artifactId>
-            <version>2.5</version>
+            <version>${snakeyaml.version}</version>
         </dependency>
     </dependencies>
 
@@ -98,8 +135,30 @@
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>3.7.0</version>
+                <executions>
+                    <execution>
+                        <id>enforce-build-jdk</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireJavaVersion>
+                                    <version>[${build.jdk.minimum},)</version>
+                                    <message>ProxyBanSystem must be built with JDK ${build.jdk.minimum} or newer (the 26.3 platform APIs are Java 25 class files). The resulting JAR still runs on Java 17+.</message>
+                                </requireJavaVersion>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
+                <version>3.16.0</version>
                 <configuration>
                     <release>${java.version}</release>
                     <encoding>${project.build.sourceEncoding}</encoding>
@@ -109,7 +168,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.5.1</version>
+                <version>3.6.2</version>
                 <executions>
                     <execution>
                         <phase>package</phase>
@@ -118,6 +177,35 @@
                         </goals>
                         <configuration>
                             <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <relocations>
+                                <relocation>
+                                    <pattern>com.google.gson</pattern>
+                                    <shadedPattern>${shade.pattern.prefix}.gson</shadedPattern>
+                                </relocation>
+                                <relocation>
+                                    <pattern>org.yaml.snakeyaml</pattern>
+                                    <shadedPattern>${shade.pattern.prefix}.snakeyaml</shadedPattern>
+                                </relocation>
+                                <relocation>
+                                    <pattern>com.mysql</pattern>
+                                    <shadedPattern>${shade.pattern.prefix}.mysql</shadedPattern>
+                                </relocation>
+                            </relocations>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                            </transformers>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>module-info.class</exclude>
+                                        <exclude>META-INF/versions/*/module-info.class</exclude>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
                         </configuration>
                     </execution>
                 </executions>

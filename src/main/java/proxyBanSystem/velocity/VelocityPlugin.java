@@ -17,7 +17,9 @@ import java.nio.file.Path;
 @Plugin(
         id = "proxybansystem",
         name = "ProxyBanSystem",
-        version = "4.1",
+        version = "4.5",
+        description = "Cross-platform MySQL ban system for proxy and Bukkit-based server platforms.",
+        url = "https://github.com/juli22292/ProxyBanSystem",
         authors = {"Julian1657"}
 )
 public class VelocityPlugin {
