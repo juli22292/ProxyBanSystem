@@ -21,9 +21,16 @@ Non-proxy Bukkit-based server support:
 
 - Minecraft Java 1.20.x
 - Minecraft Java 1.21.x
-- Minecraft Java 26.1.x
+- Minecraft Java 26.1.x, 26.2.x, and 26.3 (latest)
 
-The Bukkit loader uses `api-version: 1.20` and is built against Spigot API 1.20.1 so the same JAR can run on 1.20.x and newer Bukkit-compatible platforms, including Paper, Purpur, Folia, and Leaf. Sponge support uses SpongeAPI 14.0.0.
+Version 4.5 is built against the newest platform APIs:
+
+- Paper / Purpur / Folia / Leaf / Spigot: Spigot API 26.3
+- Velocity: Velocity API 4.3.1 (Velocity 3.4+ also works)
+- BungeeCord / Waterfall: BungeeCord API 26.1
+- Sponge: SpongeAPI 21 (Minecraft 26.3)
+
+The Bukkit loader uses `api-version: 1.20` as its minimum, so the same JAR still runs on 1.20.x and on the newest Bukkit-compatible platforms, including Paper, Purpur, Folia, and Leaf. On Folia, kicks are run on the player's region thread.
 
 ## Features
 
@@ -44,11 +51,13 @@ The Bukkit loader uses `api-version: 1.20` and is built against Spigot API 1.20.
 
 ## Requirements
 
-- Java 17 or newer bytecode support
-- MySQL database
+- Java 17 or newer at runtime
+- MySQL 8.0 or newer (or a compatible MariaDB server)
 - A supported server or proxy platform
 
-Use the Java runtime required by your server software. The plugin itself is compiled for Java 17 bytecode, so it can also load on older 1.20.x server lines that still run on Java 17. Minecraft Java 26.1.x servers require Java 25; the plugin can run on that newer runtime because Java runtimes are backward-compatible with Java 17 bytecode.
+Use the Java runtime required by your server software. The plugin itself is compiled for Java 17 bytecode, so it can also load on older 1.20.x server lines that still run on Java 17. Minecraft Java 26.x servers and Velocity 4.x require Java 25; the plugin runs there because Java runtimes are backward-compatible with Java 17 bytecode.
+
+Bundled libraries (Gson, SnakeYAML, MySQL Connector/J) are relocated inside the JAR, so they do not conflict with the libraries of your server or proxy.
 
 ## Installation
 
